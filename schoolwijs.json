@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "poenstelsel",
+  "title": "Poenstelsel",
+  "summary": "Handel tussen zeven planeten. Oefen vraag en aanbod, winst, kosten, rente en nettowaarde.",
+  "description": "Elke leerling leidt een transportbedrijf met een ruimtebakfiets. Koop snoep, hoodies of oortjes waar ze goedkoop zijn, en verkoop ze waar ze duur zijn. Betaal loon, brandstof, taks en rente. Elke week stelt de Handelsbond een vraag over de situatie in het spel. Drie computerbedrijven spelen mee.",
+  "cover": "cover.svg",
+  "languages": ["nl"],
+  "grades": ["s2", "s3"],
+  "subjects": ["economie"],
+  "duration": "30-50 min",
+  "modes": ["learner", "classroom"],
+  "uses": ["storage"],
+  "skills": {
+    "vraag-aanbod": { "label": "Vraag en aanbod", "goals": [] },
+    "winst": { "label": "Winst berekenen", "goals": [] },
+    "kosten": { "label": "Kosten en terugverdienen", "goals": [] },
+    "rente": { "label": "Rente bij lenen en sparen", "goals": [] },
+    "belasting": { "label": "Belastingen", "goals": [] },
+    "nettowaarde": { "label": "Nettowaarde", "goals": [] },
+    "risico": { "label": "Risico en verzekering", "goals": [] },
+    "prijszetting": { "label": "Prijs en opbrengst", "goals": [] }
+  },
+  "errorTypes": {
+    "omzet-is-winst": "Verwart omzet met winst",
+    "per-stuk": "Rekent winst voor één stuk in plaats van alles",
+    "kost-vergeten": "Vergeet een kost",
+    "kost-bijgeteld": "Telt een kost bij in plaats van af",
+    "geen-rente": "Vergeet de rente",
+    "rente-richting": "Trekt rente af in plaats van bij te tellen",
+    "procent-fout": "Rekent een percentage verkeerd uit",
+    "taks-rest": "Verwart de taks met het bedrag na taks",
+    "schuld-bijgeteld": "Telt schulden bij het bezit",
+    "schuld-vergeten": "Vergeet de schulden",
+    "deel-vergeten": "Vergeet een deel van de berekening",
+    "verkeerde-basis": "Berekent het percentage op de verkeerde basis",
+    "vraag-aanbod-omgekeerd": "Draait vraag en aanbod om",
+    "prijs-opbrengst": "Denkt dat een hogere prijs altijd meer opbrengt",
+    "begrip": "Begrijpt het begrip nog niet"
+  },
+  "milestones": {
+    "eerste-winst": "Eerste verkoop met winst",
+    "lening-afgelost": "Een lening volledig afbetaald",
+    "groter-schip": "Een groter schip gekocht",
+    "nettowaarde-dubbel": "Nettowaarde verdubbeld"
+  },
+  "settings": {
+    "weeks": { "type": "choice", "label": "Hoeveel weken duurt het spel?", "options": [8, 12, 16, 20], "default": 12 },
+    "level": {
+      "type": "choice",
+      "label": "Hoe slim zijn de andere bedrijven?",
+      "options": [
+        { "value": "makkelijk", "label": "Makkelijk" },
+        { "value": "normaal", "label": "Normaal" },
+        { "value": "slim", "label": "Slim" }
+      ],
+      "default": "normaal"
+    }
+  }
+}

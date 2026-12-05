@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poenstelsel</title>
+  <script>
+    // De SDK van Schoolwijs bestaat enkel binnen Schoolwijs. Buiten Schoolwijs werkt het spel zonder.
+    if (location.protocol !== 'file:') document.write('<script src="/_sdk/v1.js" onerror="void 0"><\/script>');
+  </script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" hidden>
+    <header class="bar">
+      <div class="co"><span class="co-dot" id="coDot"></span><span id="coName"></span></div>
+      <div class="stat"><span>Week</span><b id="week"></b></div>
+      <div class="stat"><span>Cash</span><b id="cash"></b></div>
+      <div class="stat wide"><span><span class="long">Nettowaarde</span><span class="short">Netto</span></span><b id="worth"></b></div>
+      <button class="ghost" id="helpBtn" type="button" aria-label="Uitleg"><span class="long">Uitleg</span><span class="short">?</span></button>
+    </header>
+    <main>
+      <figure class="stage" id="stage">
+        <div class="bigname" id="bigname" aria-hidden="true"></div>
+        <svg id="map" viewBox="0 -20 1000 660" role="group" aria-label="Kaart van het Poenstelsel"></svg>
+      </figure>
+      <section class="panel" aria-label="Wat je hier kan doen">
+        <nav class="tabs" id="tabs" role="tablist"></nav>
+        <div class="view" id="view" tabindex="-1"></div>
+        <p class="toast" id="toast" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <div class="start" id="start" hidden></div>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle"></dialog>
+  <dialog class="sheet help" id="help" aria-labelledby="helpTitle"></dialog>
+
+  <script src="./engine.js"></script>
+  <script src="./questions.js"></script>
+  <script src="./ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name: Schoolwijs
+on: push
+permissions:
+  contents: read
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-artifact@v7
+        with:
+          name: poenstelsel
+          path: |
+            index.html
+            schoolwijs.json
+            cover.svg
+            style.css
+            engine.js
+            questions.js
+            ui.js
+            img/
+            fonts/
