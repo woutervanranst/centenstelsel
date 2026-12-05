@@ -131,16 +131,16 @@
       id: 'rente-lening', skill: 'rente', level: 2,
       gen: (s) => { const me = E.player(s); const L = me.loan >= 1000 ? Math.round(me.loan / 100) * 100 : R(s, 10, 50) * 100; return { L }; },
       build: (x) => {
-        const r = x.L * 0.02;
+        const r = x.L * 0.05;
         return {
-          prompt: `Je leent ${euro(x.L)} bij de Handelsbond. De rente is 2% per week. Hoeveel ben je na 1 week schuldig?`,
+          prompt: `Je leent ${euro(x.L)} bij de Handelsbond. De rente is 5% per week. Hoeveel ben je na 1 week schuldig?`,
           options: [
             [euro(x.L + r), true],
             [euro(x.L), false, 'geen-rente'],
             [euro(x.L - r), false, 'rente-richting'],
-            [euro(x.L * 1.2), false, 'procent-fout']
+            [euro(x.L * 1.5), false, 'procent-fout']
           ],
-          explain: `2% van ${euro(x.L)} = ${euro(x.L)} × 2 ÷ 100 = ${euro(r)}. De rente komt bij je schuld. ${euro(x.L)} + ${euro(r)} = ${euro(x.L + r)}. Lenen kost dus geld.`
+          explain: `5% van ${euro(x.L)} = ${euro(x.L)} × 5 ÷ 100 = ${euro(r)}. De rente komt bij je schuld. ${euro(x.L)} + ${euro(r)} = ${euro(x.L + r)}. Lenen kost dus geld.`
         };
       }
     },
@@ -148,16 +148,16 @@
       id: 'rente-sparen', skill: 'rente', level: 2,
       gen: (s) => ({ S: R(s, 2, 20) * 1000 }),
       build: (x) => {
-        const r = x.S * 0.005;
+        const r = x.S * 0.01;
         return {
-          prompt: `Je zet ${euro(x.S)} op je spaarrekening. De rente is 0,5% per week. Hoeveel rente krijg je na 1 week?`,
+          prompt: `Je zet ${euro(x.S)} op je spaarrekening. De rente is 1% per week. Hoeveel rente krijg je na 1 week?`,
           options: [
             [euro(r), true],
             [euro(r * 10), false, 'procent-fout'],
-            [euro(x.S * 0.5), false, 'procent-fout'],
+            [euro(x.S + r), false, 'procent-fout'],
             [euro(0), false, 'geen-rente']
           ],
-          explain: `0,5% = 0,5 ÷ 100 = 0,005. ${euro(x.S)} × 0,005 = ${euro(r)}. Bij sparen krijg jij rente. Bij lenen betaal jij rente.`
+          explain: `1% = 1 ÷ 100 = 0,01. ${euro(x.S)} × 0,01 = ${euro(r)}. Je spaargeld wordt dan ${euro(x.S + r)}, maar de rente is ${euro(r)}. Bij sparen krijg jij rente. Bij lenen betaal jij rente.`
         };
       }
     },
@@ -213,14 +213,14 @@
       id: 'flitslening', skill: 'rente', level: 3,
       gen: (s) => ({ L: R(s, 1, 5) * 1000 }),
       build: (x) => ({
-        prompt: `RapCenten vraagt 8% rente per week. De Handelsbond vraagt 2% per week. Je leent ${euro(x.L)} voor 1 week. Hoeveel rente betaal je méér bij RapCenten?`,
+        prompt: `RapCenten vraagt 8% rente per week. De Handelsbond vraagt 5% per week. Je leent ${euro(x.L)} voor 1 week. Hoeveel rente betaal je méér bij RapCenten?`,
         options: [
-          [euro(x.L * 0.06), true],
+          [euro(x.L * 0.03), true],
           [euro(x.L * 0.08), false, 'deel-vergeten'],
-          [euro(x.L * 0.02), false, 'deel-vergeten'],
-          [euro(x.L * 0.6), false, 'procent-fout']
+          [euro(x.L * 0.05), false, 'deel-vergeten'],
+          [euro(x.L * 0.3), false, 'procent-fout']
         ],
-        explain: `RapCenten: 8% van ${euro(x.L)} = ${euro(x.L * 0.08)}. Handelsbond: 2% van ${euro(x.L)} = ${euro(x.L * 0.02)}. Verschil: ${euro(x.L * 0.06)}. Een snelle lening is bijna altijd duur.`
+        explain: `RapCenten: 8% van ${euro(x.L)} = ${euro(x.L * 0.08)}. Handelsbond: 5% van ${euro(x.L)} = ${euro(x.L * 0.05)}. Verschil: ${euro(x.L * 0.03)}. Een snelle lening is bijna altijd duur.`
       })
     },
     {

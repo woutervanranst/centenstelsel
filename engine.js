@@ -67,11 +67,15 @@
     supplyScale: 400,        // 400 dozen kopen of verkopen = voorraad van 0% naar 100%
     priceNoise: 0.08,        // prijzen schommelen elke week tot 8%
     drift: 0.35,             // voorraad keert elke week 35% terug naar normaal
-    loanRate: 0.02,          // Handelsbond: 2% per week
-    loanLimit: 15000,
-    flitsRate: 0.08,         // RapCenten: 8% per week
-    flitsLimit: 8000,
-    saveRate: 0.005,         // spaarrekening: 0,5% per week
+    // Uit GAZ2.EXE (p-code segment 82, nieuw spel): lening 5%, sparen 1% per beurt,
+    // kredietlimiet 100.000 en startgeld 50.000 kubar (segment 11). Hier gedeeld door 10.
+    loanRate: 0.05,          // Handelsbond: 5% per week (82:288c)
+    loanRateMin: 0.04,       // de Handelsbond verlaagt pas als de rente boven 4% ligt (61:282c)
+    loanRateStep: 0.01,      // per stap 1 procentpunt (61:2b06)
+    loanLimit: 10000,        // 100.000 kubar / 10 (82:28ae)
+    flitsRate: 0.08,         // RapCenten: 8% per week (bewust duurder dan het origineel)
+    flitsLimit: 20000,       // 200.000 kubar / 10 (82:2b46)
+    saveRate: 0.01,          // spaarrekening: 1% per week (82:29f8)
     wage: 150,               // loon per bemanningslid per week
     vakbondWage: 165,
     vakbondCost: 1000,
@@ -155,7 +159,7 @@
     return {
       id, name, color, ai,
       planet: P.ringveld, ship: 0, motor: 0,
-      cash: RULES.startCash, savings: 0, loan: 0, flits: 0, everBorrowed: false,
+      cash: RULES.startCash, savings: 0, loan: 0, rate: RULES.loanRate, flits: 0, everBorrowed: false,
       limit: RULES.loanLimit,
       cargo: GOODS.map(() => ({ q: 0, paid: 0, weeks: 0 })),
       here: GOODS.map(() => ({ q: 0, cost: 0 })),
@@ -521,11 +525,20 @@
   function raiseLimit(state) {
     const c = player(state);
     if (PLANETS[c.planet].special !== 'handelsbond') return no('Dat kan enkel op Ringveld.');
+    if (c.askedWeek === state.week) return no('Je vroeg deze week al iets aan de Handelsbond. Kom volgende week terug.');
     const nw = netWorth(state, c);
     const nl = Math.max(c.limit, round(nw * 0.75 / 1000) * 1000);
-    if (nl <= c.limit) return no(`Je nettowaarde is te klein. De Handelsbond geeft 75% van je nettowaarde als limiet.`);
-    c.limit = nl;
-    return ok(`Je nieuwe kredietlimiet is ${euro(nl)}.`);
+    const lower = (c.rate || RULES.loanRate) > RULES.loanRateMin + 1e-9 && nw > c.loan;
+    if (nl <= c.limit && !lower) return no('Je nettowaarde is te klein. De Handelsbond geeft 75% van je nettowaarde als limiet.');
+    c.askedWeek = state.week;
+    const msg = [];
+    if (nl > c.limit) { c.limit = nl; msg.push(`Je nieuwe kredietlimiet is ${euro(nl)}.`); }
+    if (lower) {
+      const old = c.rate || RULES.loanRate;
+      c.rate = Math.round((old - RULES.loanRateStep) * 100) / 100;
+      msg.push(`Je bedrijf is betrouwbaar. De rente op je lening daalt van ${Math.round(old * 100)}% naar ${Math.round(c.rate * 100)}%.`);
+    }
+    return ok(msg.join(' '));
   }
 
   // ---------- Reizen ----------
@@ -748,7 +761,7 @@
     state.companies.forEach((c) => {
       if (c.bankrupt) return;
       const mine = !c.ai;
-      const li = round(c.loan * RULES.loanRate), fi = round(c.flits * RULES.flitsRate), si = round(c.savings * RULES.saveRate);
+      const li = round(c.loan * (c.rate || RULES.loanRate)), fi = round(c.flits * RULES.flitsRate), si = round(c.savings * RULES.saveRate);
       c.loan += li; c.flits += fi; c.savings += si;
       if (mine && li > 0) log.push(`Rente op je lening bij de Handelsbond: ${euro(li)}.`);
       if (mine && fi > 0) log.push(`Rente op je lening bij RapCenten: ${euro(fi)}.`);

@@ -356,8 +356,8 @@
     const danger = c.loan > c.limit * 0.85;
     return `<h2>Bank</h2>
       <table><tr><td>Cash</td><td class="n"><b>${euro(c.cash)}</b></td></tr>
-      <tr><td>Spaargeld (0,5% rente per week)</td><td class="n">${euro(c.savings)}</td></tr>
-      <tr><td>Lening Handelsbond (2% rente per week)</td><td class="n">${euro(c.loan)}</td></tr>
+      <tr><td>Spaargeld (${pctOf(E.RULES.saveRate)} rente per week)</td><td class="n">${euro(c.savings)}</td></tr>
+      <tr><td>Lening Handelsbond (${pctOf(c.rate || E.RULES.loanRate)} rente per week)</td><td class="n">${euro(c.loan)}</td></tr>
       <tr><td>Kredietlimiet Handelsbond</td><td class="n">${euro(c.limit)}</td></tr>
       <tr><td>Lening RapCenten (8% rente per week)</td><td class="n">${euro(c.flits)}</td></tr></table>
       ${danger ? '<p class="note bad">Let op. Je lening komt dicht bij je kredietlimiet. Gaat de lening er boven? Dan ben je failliet.</p>' : ''}
@@ -421,8 +421,9 @@
     switch (p.special) {
       case 'handelsbond':
         html += `<p>De Handelsbond bekijkt je nettowaarde. Ze geeft een kredietlimiet van 75% van je nettowaarde. Je limiet daalt nooit.</p>
-          <p>Je limiet nu: <b>${euro(c.limit)}</b>. Je nettowaarde: <b>${euro(E.netWorth(S, c))}</b>.</p>
-          <button type="button" class="btn" data-act="limit">Vraag een hogere limiet</button>`;
+          <p>Is je nettowaarde groter dan je lening? Dan daalt de rente op je lening ook met 1%. Lager dan 4% gaat ze niet. Je kan één keer per week iets vragen.</p>
+          <p>Je limiet nu: <b>${euro(c.limit)}</b>. Je rente nu: <b>${pctOf(c.rate || E.RULES.loanRate)}</b>. Je nettowaarde: <b>${euro(E.netWorth(S, c))}</b>.</p>
+          <button type="button" class="btn" data-act="limit">Vraag een betere lening</button>`;
         break;
       case 'werf': {
         html += '<h3>Een groter schip</h3><p class="lead">Je ruilt je schip in. Je krijgt 60% van de nieuwprijs terug.</p><table><tr><th>Schip</th><th class="n">Ruim</th><th class="n">Plaatsen</th><th class="n">Bijbetalen</th><th></th></tr>';
@@ -440,7 +441,7 @@
           <p>Je betaalde tot nu toe <b>${euro(c.taxPaid)}</b> taks in het hele spel.</p>`;
         break;
       case 'rapcenten':
-        html += `<p>RapCenten leent je snel geld zonder vragen. Maar de rente is 8% per week. Bij de Handelsbond is dat 2%.</p>
+        html += `<p>RapCenten leent je snel geld zonder vragen. Maar de rente is 8% per week. Bij de Handelsbond is dat ${pctOf(c.rate || E.RULES.loanRate)}.</p>
           <p>Kan je RapCenten niet terugbetalen en gaat je schuld boven ${euro(E.RULES.flitsLimit)}? Dan neemt RapCenten je schip af.</p>
           <button type="button" class="btn alt" data-tab="geld">Naar de bank</button>`;
         break;
