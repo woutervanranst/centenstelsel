@@ -6,3 +6,8 @@ art/
 shots/
 tools/
 orig/
+# Los venster (Electron) voor de bouwcontrole, niet voor Schoolwijs
+desktop.js
+package.json
+package-lock.json
+node_modules/
