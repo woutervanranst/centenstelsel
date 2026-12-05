@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/upload-artifact@v7
         with:
-          name: poenstelsel
+          name: centenstelsel
           path: |
             index.html
             schoolwijs.json

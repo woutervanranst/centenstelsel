@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "poenstelsel",
-  "title": "Poenstelsel",
+  "id": "centenstelsel",
+  "title": "Centenstelsel",
   "summary": "Handel tussen zeven planeten. Oefen vraag en aanbod, winst, kosten, rente en nettowaarde.",
   "description": "Elke leerling leidt een transportbedrijf met een ruimtebakfiets. Koop snoep, hoodies of oortjes waar ze goedkoop zijn, en verkoop ze waar ze duur zijn. Betaal loon, brandstof, taks en rente. Elke week stelt de Handelsbond een vraag over de situatie in het spel. Drie computerbedrijven spelen mee.",
   "cover": "cover.svg",

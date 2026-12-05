@@ -1,4 +1,4 @@
-# Poenstelsel
+# Centenstelsel
 
 Een handelsspel voor de les Economie in het 2de en 3de middelbaar.
 
@@ -6,7 +6,7 @@ Elke leerling leidt een klein transportbedrijf in een verzonnen sterrenstelsel. 
 
 Elke week stelt de Handelsbond een vraag over de situatie in het spel. De vragen gaan over vraag en aanbod, winst, kosten, rente, belastingen, risico, prijs en nettowaarde. Een fout antwoord krijgt uitleg. Die vraag komt later terug.
 
-Poenstelsel is geïnspireerd op het spel **Gazillionaire Deluxe** (LavaMind). Het spel gebruikt geen bestanden, beelden, geluiden of teksten van dat spel.
+Centenstelsel is geïnspireerd op het spel **Gazillionaire Deluxe** (LavaMind). Het spel gebruikt geen bestanden, beelden, geluiden of teksten van dat spel.
 
 ## Spelen
 
@@ -17,7 +17,7 @@ Open `index.html` in een browser. Het spel werkt zonder internet en zonder insta
 Bij elke wijziging maakt GitHub automatisch de zip voor Schoolwijs.
 
 1. Open op GitHub het tabblad "Actions" en de laatste run.
-2. Download "poenstelsel" onder "Artifacts". Dat is de zip.
+2. Download "centenstelsel" onder "Artifacts". Dat is de zip.
 3. Meld je aan bij Schoolwijs als leerkracht en ga naar "Mijn apps".
 4. Kies de zip bij "Nieuwe app". Pak de zip niet uit. Klik op "Upload en controleer".
 5. Klik op "Probeer met event-log". Je ziet dan welke antwoorden het spel doorgeeft.

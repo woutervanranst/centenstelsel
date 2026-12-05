@@ -1,4 +1,4 @@
-/* Poenstelsel - spelregels. Geen DOM: dit bestand draait ook in Node (tests). */
+/* Centenstelsel - spelregels. Geen DOM: dit bestand draait ook in Node (tests). */
 (function (root) {
   'use strict';
 
@@ -40,7 +40,7 @@
       about: 'Een woestijnplaneet. Water is schaars. Je betaalt hier geen invoertaks.' },
     { id: 'glimkust', name: 'Glimkust', x: 540, y: 520, tax: 0.08, pax: 35, ref: 90, fuel: 3.2, ins: 1.0,
       supply: [0.1, 0.6, 0.35, 0.25, 0.55, 0.2, 0.45, 0.4, 0.35, 0.15], index: 35,
-      special: 'flitspoen', specialName: 'FlitsPoen',
+      special: 'rapcenten', specialName: 'RapCenten',
       about: 'Een planeet met stranden en veel toeristen. Toeristen kopen graag snoep en sneakers.' },
     { id: 'hoogmist', name: 'Hoogmist', x: 160, y: 460, tax: 0.07, pax: 10, ref: 65, fuel: 3.8, ins: 1.3,
       supply: [0.5, 0.35, 0.6, 0.5, 0.05, 0.85, 0.1, 0.4, 0.65, 0.45], index: 30,
@@ -69,7 +69,7 @@
     drift: 0.35,             // voorraad keert elke week 35% terug naar normaal
     loanRate: 0.02,          // Handelsbond: 2% per week
     loanLimit: 15000,
-    flitsRate: 0.08,         // FlitsPoen: 8% per week
+    flitsRate: 0.08,         // RapCenten: 8% per week
     flitsLimit: 8000,
     saveRate: 0.005,         // spaarrekening: 0,5% per week
     wage: 150,               // loon per bemanningslid per week
@@ -130,6 +130,15 @@
   function sellValue(state, pi, gi, q) {
     const m = state.market[pi][gi];
     return q * priceAt(gi, m.s + q / (2 * RULES.supplyScale), m.n);
+  }
+  // Verwachte prijs volgende week: de voorraad keert terug naar normaal, nieuws telt mee.
+  // Zonder toeval en zonder wat andere bedrijven nog kopen of verkopen.
+  function forecast(state, pi, gi) {
+    const m = state.market[pi][gi];
+    let sh = 0;
+    state.events.forEach((e) => { if (e.p === pi && e.g === gi && e.until >= state.week + 1) sh += e.shift; });
+    const target = clamp(PLANETS[pi].supply[gi] + sh, 0, 1);
+    return priceAt(gi, m.s + (target - m.s) * RULES.drift, 0);
   }
   function eventShift(state, pi, gi) {
     let sh = 0;
@@ -218,7 +227,7 @@
     state.waiting = PLANETS.map((p) => round(p.pax * between(state, 0.7, 1.3)));
     state.startWorth = netWorth(state, player(state));
     state.companies.forEach((c) => c.history.push(netWorth(state, c)));
-    state.news.push({ week: 1, text: 'De Handelsbond opent het Poenstelsel. Vier transportbedrijven starten op Ringveld.' });
+    state.news.push({ week: 1, text: 'De Handelsbond opent het Centenstelsel. Vier transportbedrijven starten op Ringveld.' });
     // Computerbedrijven kiezen hun eerste lading.
     return state;
   }
@@ -390,20 +399,20 @@
   function borrowFlits(state, amount, who) {
     const c = who || player(state);
     amount = Math.floor(amount);
-    if (PLANETS[c.planet].special !== 'flitspoen') return no('FlitsPoen heeft enkel een kantoor op Glimkust.');
+    if (PLANETS[c.planet].special !== 'rapcenten') return no('RapCenten heeft enkel een kantoor op Glimkust.');
     if (amount <= 0) return no('Kies een bedrag.');
-    if (c.flits + amount > RULES.flitsLimit) return no(`FlitsPoen leent maximaal ${euro(RULES.flitsLimit)}.`);
+    if (c.flits + amount > RULES.flitsLimit) return no(`RapCenten leent maximaal ${euro(RULES.flitsLimit)}.`);
     c.flits += amount; c.cash += amount; c.everBorrowed = true;
-    return ok(`Je leende ${euro(amount)} bij FlitsPoen. De rente is 8% per week.`);
+    return ok(`Je leende ${euro(amount)} bij RapCenten. De rente is 8% per week.`);
   }
   function repayFlits(state, amount, who) {
     const c = who || player(state);
     amount = Math.min(Math.floor(amount), c.flits);
-    if (amount <= 0) return no('Je hebt geen lening bij FlitsPoen.');
+    if (amount <= 0) return no('Je hebt geen lening bij RapCenten.');
     if (amount > c.cash) return no('Je hebt te weinig cash.');
     c.cash -= amount; c.flits -= amount;
     if (c.loan === 0 && c.flits === 0 && c.everBorrowed && !c.ai) award(state, 'lening-afgelost');
-    return ok(`Je betaalde ${euro(amount)} terug aan FlitsPoen.`);
+    return ok(`Je betaalde ${euro(amount)} terug aan RapCenten.`);
   }
 
   function maxShares(state, c) {
@@ -480,7 +489,7 @@
     if (RULES.researchCost > c.cash) return no('Je hebt te weinig cash.');
     c.cash -= RULES.researchCost;
     c.researchWeek = state.week;
-    return ok('Je ziet nu deze week de prijzen op alle planeten.');
+    return ok('Je ziet nu welke prijzen volgende week stijgen of dalen.');
   }
   function opkoper(state) {
     const c = player(state);
@@ -742,7 +751,7 @@
       const li = round(c.loan * RULES.loanRate), fi = round(c.flits * RULES.flitsRate), si = round(c.savings * RULES.saveRate);
       c.loan += li; c.flits += fi; c.savings += si;
       if (mine && li > 0) log.push(`Rente op je lening bij de Handelsbond: ${euro(li)}.`);
-      if (mine && fi > 0) log.push(`Rente op je lening bij FlitsPoen: ${euro(fi)}.`);
+      if (mine && fi > 0) log.push(`Rente op je lening bij RapCenten: ${euro(fi)}.`);
       if (mine && si > 0) log.push(`Je spaargeld bracht ${euro(si)} rente op.`);
       if (c.wageDue > 0) c.unpaidWeeks++;
       c.wageDue += ship(c).crew * wage(c);
@@ -888,7 +897,7 @@
       if (c.loan > c.limit || c.flits > RULES.flitsLimit) {
         c.bankrupt = true;
         state.news.push({ week: state.week, text: `${c.name} is failliet. De schuld was groter dan de kredietlimiet.` });
-        if (!c.ai) log.push(c.flits > RULES.flitsLimit ? 'Je schuld bij FlitsPoen is groter dan de limiet. FlitsPoen neemt je schip af. Je bent failliet.' : 'Je lening is groter dan je kredietlimiet. De Handelsbond sluit je bedrijf. Je bent failliet.');
+        if (!c.ai) log.push(c.flits > RULES.flitsLimit ? 'Je schuld bij RapCenten is groter dan de limiet. RapCenten neemt je schip af. Je bent failliet.' : 'Je lening is groter dan je kredietlimiet. De Handelsbond sluit je bedrijf. Je bent failliet.');
       }
     });
     state.companies.forEach((c) => c.history.push(netWorth(state, c)));
@@ -925,7 +934,7 @@
 
   const api = {
     GOODS, PLANETS, SHIPS, RULES, LEVELS, RIVALS, MILESTONES, P, G,
-    newGame, price, buyCost, sellValue, canBuy, buy, sell, refuel, payWages, premium, insure, advertise, adBoost,
+    newGame, price, forecast, buyCost, sellValue, canBuy, buy, sell, refuel, payWages, premium, insure, advertise, adBoost,
     setTicket, paxWilling, deposit, withdraw, borrow, repay, borrowFlits, repayFlits, maxShares, buyShares, sellShares,
     shipOffer, buyShip, motorCost, upgradeMotor, buyFacility, research, opkoper, joinVakbond, raiseLimit,
     travelInfo, depart, finish, standings, netWorth, stockValue, cargoValue, cargoUsed, shipValue, ship, speed, wage,

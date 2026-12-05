@@ -1,4 +1,4 @@
-/* Poenstelsel - de vraag van de week. Klare taal: korte zinnen, één idee per zin. */
+/* Centenstelsel - de vraag van de week. Klare taal: korte zinnen, één idee per zin. */
 (function (root) {
   'use strict';
   const E = (typeof module !== 'undefined' && module.exports) ? require('./engine.js') : root.Engine;
@@ -213,14 +213,14 @@
       id: 'flitslening', skill: 'rente', level: 3,
       gen: (s) => ({ L: R(s, 1, 5) * 1000 }),
       build: (x) => ({
-        prompt: `FlitsPoen vraagt 8% rente per week. De Handelsbond vraagt 2% per week. Je leent ${euro(x.L)} voor 1 week. Hoeveel rente betaal je méér bij FlitsPoen?`,
+        prompt: `RapCenten vraagt 8% rente per week. De Handelsbond vraagt 2% per week. Je leent ${euro(x.L)} voor 1 week. Hoeveel rente betaal je méér bij RapCenten?`,
         options: [
           [euro(x.L * 0.06), true],
           [euro(x.L * 0.08), false, 'deel-vergeten'],
           [euro(x.L * 0.02), false, 'deel-vergeten'],
           [euro(x.L * 0.6), false, 'procent-fout']
         ],
-        explain: `FlitsPoen: 8% van ${euro(x.L)} = ${euro(x.L * 0.08)}. Handelsbond: 2% van ${euro(x.L)} = ${euro(x.L * 0.02)}. Verschil: ${euro(x.L * 0.06)}. Een snelle lening is bijna altijd duur.`
+        explain: `RapCenten: 8% van ${euro(x.L)} = ${euro(x.L * 0.08)}. Handelsbond: 2% van ${euro(x.L)} = ${euro(x.L * 0.02)}. Verschil: ${euro(x.L * 0.06)}. Een snelle lening is bijna altijd duur.`
       })
     },
     {

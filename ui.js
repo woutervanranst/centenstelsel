@@ -1,4 +1,4 @@
-/* Poenstelsel - scherm en Schoolwijs. */
+/* Centenstelsel - scherm en Schoolwijs. */
 (function () {
   'use strict';
   const E = window.Engine, Q = window.Questions;
@@ -18,11 +18,11 @@
   const store = {
     async get(k) {
       try { if (sw) return await sw.storage.get(k); } catch (e) { /* SDK-fout: verder zonder */ }
-      try { const v = localStorage.getItem('poenstelsel:' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+      try { const v = localStorage.getItem('centenstelsel:' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; }
     },
     async set(k, v) {
       try { if (sw) { await sw.storage.set(k, v); return; } } catch (e) { /* verder */ }
-      try { localStorage.setItem('poenstelsel:' + k, JSON.stringify(v)); } catch (e) { /* geen opslag */ }
+      try { localStorage.setItem('centenstelsel:' + k, JSON.stringify(v)); } catch (e) { /* geen opslag */ }
     }
   };
   let saveTimer = 0;
@@ -123,12 +123,12 @@
   // ---------- Tabbladen ----------
   function tabs() {
     const t = [
-      ['markt', 'Markt'], ['reis', 'Reizen'], ['reizigers', 'Reizigers'], ['schip', 'Schip'], ['geld', 'Bank'],
+      ['markt', 'Markt'], ['aanbod', 'Aanbod'], ['reis', 'Reizen'], ['reizigers', 'Reizigers'], ['schip', 'Schip'], ['geld', 'Bank'],
       ['beurs', 'Beurs'], ['nieuws', 'Nieuws'], ['special', here().specialName], ['stand', 'Stand']
     ];
     const bar = $('#tabs');
     const keep = bar.scrollLeft;
-    bar.innerHTML = t.map(([id, name], i) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${ui.tab === id}" class="${id === 'reis' ? 'go' : ''}" title="Toets ${i + 1}">${name}</button>`).join('');
+    bar.innerHTML = t.map(([id, name], i) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${ui.tab === id}" class="${id === 'reis' ? 'go' : ''}" title="Toets ${(i + 1) % 10}">${name}</button>`).join('');
     bar.scrollLeft = keep;
     showTab();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(showTab);
@@ -212,13 +212,53 @@
         <button type="button" class="btn alt" data-act="sellall" data-g="${gi}" ${have < 1 ? 'disabled' : ''}>Verkoop alles (${have})</button>
       </div></div>`;
   }
+  // Marktonderzoek (Groendal): verwachte prijs volgende week op elke planeet.
   function allPrices() {
-    let h = `<h3>Marktonderzoek: prijzen deze week</h3><div style="overflow-x:auto"><table><tr><th>Goed</th>${P.map((p) => `<th class="n">${p.name.slice(0, 5)}.</th>`).join('')}</tr>`;
+    let h = `<h3>Marktonderzoek: volgende week</h3><p class="muted">▲ de prijs stijgt waarschijnlijk. ▼ de prijs daalt waarschijnlijk. Andere bedrijven en toeval kunnen dit nog veranderen.</p>
+      <div style="overflow-x:auto"><table class="fc"><tr><th>Goed</th>${P.map((p) => `<th class="n">${p.name.slice(0, 5)}.</th>`).join('')}</tr>`;
     GOODS.forEach((g, gi) => {
-      h += `<tr><td>${g.name}</td>${P.map((p, pi) => `<td class="n">${E.price(S, pi, gi)}</td>`).join('')}</tr>`;
+      h += `<tr><td>${g.name}</td>${P.map((p, pi) => {
+        const now = E.price(S, pi, gi), nx = E.forecast(S, pi, gi), d = (nx - now) / now;
+        const a = d > 0.04 ? '<b class="up">▲</b>' : d < -0.04 ? '<b class="down">▼</b>' : '';
+        return `<td class="n">${nx}${a}</td>`;
+      }).join('')}</tr>`;
     });
     return h + '</table></div>';
   }
+
+  // Aanbod: de markt van elke planeet bekijken voor je vertrekt (zoals de SUPPLY-tabel van het origineel).
+  VIEWS.aanbod = function () {
+    const c = me(), hp = c.planet;
+    if (ui.look == null || ui.look === hp) ui.look = ui.dest != null && ui.dest !== hp ? ui.dest : P.findIndex((p, i) => i !== hp);
+    const lp = ui.look;
+    let html = `<h2>Aanbod op andere planeten</h2>
+      <p class="lead">Kies een planeet. Je ziet hoeveel er van elk goed is en wat het nu kost. Weinig aanbod is een hoge prijs. Veel aanbod is een lage prijs.</p>
+      <div class="chips" role="group" aria-label="Kies een planeet">${P.map((p, i) => i === hp ? '' : `<button type="button" class="chip" data-look="${i}" aria-pressed="${i === lp}">${p.name}</button>`).join('')}</div>
+      <table class="supply"><tr><th>Goed</th><th>Aanbod</th><th class="n">Prijs daar</th><th class="n">Hier</th></tr>`;
+    GOODS.forEach((g, gi) => {
+      const s = S.market[lp][gi].s, there = E.price(S, lp, gi), mine = E.price(S, hp, gi);
+      const d = there - mine;
+      const cls = d > 0 ? 'more' : d < 0 ? 'less' : '';
+      html += `<tr><td>${g.name}${c.cargo[gi].q ? ` <small class="muted">(${c.cargo[gi].q} in ruim)</small>` : ''}</td>
+        <td><span class="sbar" title="Aanbod ${Math.round(s * 100)}%"><i style="width:${Math.round(s * 100)}%"></i></span><small>${Math.round(s * 100)}%</small></td>
+        <td class="n"><b>${euro(there)}</b><br><small class="${cls}">${d === 0 ? 'zelfde' : (d > 0 ? '+' : '−') + euro(Math.abs(d))}</small></td>
+        <td class="n muted">${euro(mine)}</td></tr>`;
+    });
+    html += '</table>';
+    const held = GOODS.map((g, gi) => [g, gi]).filter(([, gi]) => c.cargo[gi].q > 0);
+    if (held.length) {
+      html += '<h3>Waar verkoop je je lading het duurst?</h3><ul class="plain">';
+      held.forEach(([g, gi]) => {
+        let best = 0;
+        P.forEach((p, pi) => { if (E.price(S, pi, gi) * (1 - p.tax) > E.price(S, best, gi) * (1 - P[best].tax)) best = pi; });
+        html += `<li><b>${g.name}</b>: op ${P[best].name}, ${euro(E.price(S, best, gi))} per doos (taks ${pctOf(P[best].tax)}). Jij betaalde ${euro(c.cargo[gi].paid)}.</li>`;
+      });
+      html += '</ul>';
+    }
+    html += `<p class="muted">Dit zijn de prijzen van nu. Tegen dat je aankomt, kunnen ze veranderd zijn. Andere bedrijven kopen en verkopen ook.</p>
+      <button type="button" class="btn yellow" data-act="goto" data-p="${lp}">Reis naar ${P[lp].name}</button>`;
+    return html;
+  };
 
   // Reizen
   VIEWS.reis = function () {
@@ -246,6 +286,7 @@
       html += `<button type="button" class="dest" data-dest="${pi}" aria-pressed="${ui.dest === pi}"><b>${p.name}</b><span>${inf.dist} ver · ${inf.days} dagen · ${inf.fuel} liter${warn}</span></button>`;
     });
     html += '</div>';
+    html += `<p><button type="button" class="btn alt" data-tab="aanbod">Vergelijk eerst de prijzen op ${ui.dest != null ? P[ui.dest].name : 'andere planeten'}</button></p>`;
     if (ui.dest != null) {
       const inf = E.travelInfo(S, ui.dest);
       if (!inf.canGo) html += `<p class="note bad">${inf.reasons.join(' ')}</p>`;
@@ -311,14 +352,14 @@
   // Bank
   VIEWS.geld = function () {
     const c = me();
-    const flitsHere = here().special === 'flitspoen';
+    const flitsHere = here().special === 'rapcenten';
     const danger = c.loan > c.limit * 0.85;
     return `<h2>Bank</h2>
       <table><tr><td>Cash</td><td class="n"><b>${euro(c.cash)}</b></td></tr>
       <tr><td>Spaargeld (0,5% rente per week)</td><td class="n">${euro(c.savings)}</td></tr>
       <tr><td>Lening Handelsbond (2% rente per week)</td><td class="n">${euro(c.loan)}</td></tr>
       <tr><td>Kredietlimiet Handelsbond</td><td class="n">${euro(c.limit)}</td></tr>
-      <tr><td>Lening FlitsPoen (8% rente per week)</td><td class="n">${euro(c.flits)}</td></tr></table>
+      <tr><td>Lening RapCenten (8% rente per week)</td><td class="n">${euro(c.flits)}</td></tr></table>
       ${danger ? '<p class="note bad">Let op. Je lening komt dicht bij je kredietlimiet. Gaat de lening er boven? Dan ben je failliet.</p>' : ''}
       <div class="row" style="margin:.7rem 0"><label for="amt"><b>Bedrag</b></label><input id="amt" class="amount" type="number" min="0" step="100" inputmode="numeric" value="${ui.amt || 1000}" data-amt></div>
       <h3>Sparen</h3>
@@ -326,9 +367,9 @@
       <h3>Handelsbond</h3>
       <p class="lead">Rente komt elke week bij je schuld. Je mag nooit boven je kredietlimiet gaan.</p>
       <div class="row"><button type="button" class="btn" data-act="borrow">Leen</button><button type="button" class="btn alt" data-act="repay">Betaal terug</button></div>
-      <h3>FlitsPoen</h3>
+      <h3>RapCenten</h3>
       <p class="lead">Snel geld, maar duur: 8% rente per week. Lenen kan enkel op Glimkust. Terugbetalen kan overal. Limiet: ${euro(E.RULES.flitsLimit)}.</p>
-      <div class="row">${flitsHere ? '<button type="button" class="btn" data-act="flits">Leen bij FlitsPoen</button>' : ''}<button type="button" class="btn alt" data-act="flitsback" ${c.flits ? '' : 'disabled'}>Betaal FlitsPoen terug</button></div>`;
+      <div class="row">${flitsHere ? '<button type="button" class="btn" data-act="flits">Leen bij RapCenten</button>' : ''}<button type="button" class="btn alt" data-act="flitsback" ${c.flits ? '' : 'disabled'}>Betaal RapCenten terug</button></div>`;
   };
 
   // Beurs
@@ -398,9 +439,9 @@
         html += `<p>Op Zandkuil betaal je <b>geen invoertaks</b> als je verkoopt. Op andere planeten betaal je 4% tot 8%.</p>
           <p>Je betaalde tot nu toe <b>${euro(c.taxPaid)}</b> taks in het hele spel.</p>`;
         break;
-      case 'flitspoen':
-        html += `<p>FlitsPoen leent je snel geld zonder vragen. Maar de rente is 8% per week. Bij de Handelsbond is dat 2%.</p>
-          <p>Kan je FlitsPoen niet terugbetalen en gaat je schuld boven ${euro(E.RULES.flitsLimit)}? Dan neemt FlitsPoen je schip af.</p>
+      case 'rapcenten':
+        html += `<p>RapCenten leent je snel geld zonder vragen. Maar de rente is 8% per week. Bij de Handelsbond is dat 2%.</p>
+          <p>Kan je RapCenten niet terugbetalen en gaat je schuld boven ${euro(E.RULES.flitsLimit)}? Dan neemt RapCenten je schip af.</p>
           <button type="button" class="btn alt" data-tab="geld">Naar de bank</button>`;
         break;
       case 'vakbond':
@@ -408,7 +449,7 @@
           ${c.vakbond ? '<p><b>Je hebt een akkoord.</b></p>' : '<button type="button" class="btn" data-act="vakbond">Teken het akkoord</button>'}`;
         break;
       case 'onderzoek':
-        html += `<p>Voor ${euro(E.RULES.researchCost)} krijg je de prijzen van deze week op alle planeten. Zo weet je waar je best verkoopt.</p>
+        html += `<p>De prijzen van nu zie je gratis bij Aanbod. Voor ${euro(E.RULES.researchCost)} zegt het marktonderzoek welke prijzen volgende week stijgen of dalen.</p>
           ${c.researchWeek === S.week ? allPrices() : '<button type="button" class="btn" data-act="research">Koop het marktonderzoek</button>'}`;
         break;
       case 'opkoper':
@@ -608,9 +649,9 @@
   function showHelp() {
     const d = $('#help');
     d.innerHTML = `<div class="top"><div><p>Zo speel je</p><h2 id="helpTitle">Uitleg</h2></div></div><div class="body">
-      <h3>Het doel</h3><p>Je hebt een transportbedrijf in het Poenstelsel. Koop goederen waar ze goedkoop zijn. Verkoop ze waar ze duur zijn. Wie na de laatste week de grootste nettowaarde heeft, wint.</p>
-      <h3>Een week</h3><p>1. Verkoop je lading op de markt. 2. Koop nieuwe lading. 3. Betaal het loon en tank. 4. Kies een bestemming en vertrek. Elke reis duurt één week. Bij aankomst stelt de Handelsbond je een vraag.</p>
-      <h3>Toetsen</h3><p>Cijfers 1 tot 9 openen de tabbladen. Tab en Enter werken overal.</p>
+      <h3>Het doel</h3><p>Je hebt een transportbedrijf in het Centenstelsel. Koop goederen waar ze goedkoop zijn. Verkoop ze waar ze duur zijn. Wie na de laatste week de grootste nettowaarde heeft, wint.</p>
+      <h3>Een week</h3><p>1. Verkoop je lading op de markt. 2. Kijk bij Aanbod wat de goederen op andere planeten kosten. 3. Koop nieuwe lading. 4. Betaal het loon en tank. 5. Kies een bestemming en vertrek. Elke reis duurt één week. Bij aankomst stelt de Handelsbond je een vraag.</p>
+      <h3>Toetsen</h3><p>Cijfers 1 tot 9 en 0 openen de tabbladen. Tab en Enter werken overal.</p>
       <dl>
         <dt>Vraag en aanbod</dt><dd>Is er veel van een product? Dan is het goedkoop. Wil iedereen het? Dan is het duur.</dd>
         <dt>Omzet</dt><dd>Al het geld dat je krijgt als je verkoopt.</dd>
@@ -625,14 +666,14 @@
         <dt>Reclame</dt><dd>Reclame zorgt voor meer klanten of meer goederen op de volgende planeet.</dd>
         <dt>Terugverdientijd</dt><dd>Hoeveel weken een aankoop nodig heeft om zijn prijs op te brengen.</dd>
       </dl>
-      <p class="muted">Poenstelsel is geïnspireerd op het spel Gazillionaire Deluxe.</p>
+      <p class="muted">Centenstelsel is geïnspireerd op het spel Gazillionaire Deluxe.</p>
       <div class="foot"><button type="button" class="btn big yellow" data-closehelp>Sluit</button></div></div>`;
     openDialog(d);
     d.querySelector('[data-closehelp]').focus();
   }
 
   // ---------- Startscherm ----------
-  const NAMES = ['Bakfiets Express', 'Komeet Koerier', 'Sterrenvracht', 'Poen & Co'];
+  const NAMES = ['Bakfiets Express', 'Komeet Koerier', 'Sterrenvracht', 'Centen & Co'];
   const COLORS = ['#1d1d1b', '#0f7b5f', '#c0287a', '#e07a10'];
   const setup = { name: NAMES[0], color: COLORS[0], weeks: 12, level: 'normaal' };
   function showStart(saved) {
@@ -640,7 +681,7 @@
     const fixed = sw && sw.context.assignment;
     document.documentElement.dataset.planet = 'ringveld';
     const choice = (key, list, label) => `<div class="label">${label}</div><div class="choice" data-key="${key}">${list.map(([v, t]) => `<button type="button" data-val="${v}" aria-pressed="${String(setup[key]) === String(v)}">${t}</button>`).join('')}</div>`;
-    st.innerHTML = `<div class="hero"><h1>Poen<br>stelsel</h1><img src="./img/ringveld.png" alt="" style="right:8%;bottom:6%"><img src="./img/bakfiets.png" alt="" style="width:min(26%,9rem);left:10%;bottom:12%"></div>
+    st.innerHTML = `<div class="hero"><h1>Centen<br>stelsel</h1><img src="./img/ringveld.png" alt="" style="right:8%;bottom:6%"><img src="./img/bakfiets.png" alt="" style="width:min(26%,9rem);left:10%;bottom:12%"></div>
       <div class="form"><h2>Start je bedrijf</h2>
       <p>Je krijgt ${euro(E.RULES.startCash)} en een ruimtebakfiets. Koop goederen goedkoop en verkoop ze duur. Drie andere bedrijven doen hetzelfde.</p>
       ${saved ? `<p class="note">Je hebt een spel dat nog loopt: week ${saved.week} van ${saved.weeks}.</p><div class="row"><button type="button" class="btn big yellow" data-resume>Speel verder</button></div><div class="label">Of begin opnieuw</div>` : ''}
@@ -676,6 +717,8 @@
       if (t.dataset.tab) { ui.tab = t.dataset.tab; toast(''); render(); $('#view').scrollTop = 0; return; }
       if (t.dataset.pl != null) { pickDest(+t.dataset.pl); return; }
       if (t.dataset.dest != null) { pickDest(+t.dataset.dest); return; }
+      if (t.dataset.look != null) { ui.look = +t.dataset.look; render(); const b = document.querySelector(`[data-look="${ui.look}"]`); if (b) b.focus(); return; }
+      if (t.dataset.act === 'goto') { pickDest(+t.dataset.p); return; }
       if (t.dataset.open != null) { const g = +t.dataset.open; ui.open = ui.open === g ? -1 : g; render(); const b = document.querySelector(`[data-open="${g}"]`); if (b) b.focus(); return; }
       if (t.dataset.q != null) { const g = +t.dataset.q; const c = me(); const base = ui.qty[g] == null ? Math.min(E.canBuy(S, c, g) || c.cargo[g].q, 10) : ui.qty[g]; ui.qty[g] = Math.max(0, base + +t.dataset.d); render(); const b = document.querySelector(`[data-q="${g}"][data-d="${t.dataset.d}"]`); if (b) b.focus(); return; }
       if (t.dataset.act) { act(t.dataset.act, t); return; }
@@ -721,8 +764,8 @@
         return;
       }
       if (!S || $('#app').hidden || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-      if (/^[1-9]$/.test(e.key)) {
-        const b = document.querySelectorAll('#tabs button')[+e.key - 1];
+      if (/^[0-9]$/.test(e.key)) {
+        const b = document.querySelectorAll('#tabs button')[(+e.key + 9) % 10];
         if (b) { ui.tab = b.dataset.tab; render(); }
       }
     });
@@ -732,6 +775,7 @@
   function pickDest(pi) {
     if (!S || pi === me().planet) return;
     ui.dest = pi;
+    ui.look = pi;
     ui.tab = 'reis';
     render();
     const b = document.querySelector(`.dest[data-dest="${pi}"]`);
@@ -756,6 +800,11 @@
     ui.tab = 'markt'; ui.open = gi; render();
     document.querySelector(`[data-act="buymax"][data-g="${gi}"]`).click();
     const bought = me().cargo[gi].q;
+    // Prijzen op Kraterbeek bekijken voor vertrek
+    ui.tab = 'aanbod'; ui.look = E.P.kraterbeek; render();
+    const lookTxt = $('#view').textContent;
+    const lookPrice = E.price(S, E.P.kraterbeek, gi);
+    const lookOk = lookTxt.includes('Kraterbeek') && lookTxt.includes(euro(lookPrice));
     // Reizen naar Kraterbeek
     document.querySelector('[data-act="wages"]') || (ui.tab = 'reis', render());
     ui.tab = 'reis'; render();
@@ -772,6 +821,7 @@
     const r = E.sell(S, gi, me().cargo[gi].q);
     render();
     steps.push({ step: 'move', passed: moved, detail: `reisde van ${P[from].name} naar ${here().name}, nu week ${S.week}` });
+    steps.push({ step: 'look', passed: lookOk, detail: `zag voor vertrek de prijs van gsm-hoesjes op Kraterbeek: ${euro(lookPrice)}` });
     steps.push({ step: 'act', passed: bought > 0 && r.ok && quizOk, detail: `kocht ${bought} dozen gsm-hoesjes (cash ${euro(cash0)}), verkocht ze: ${r.msg} Vragen juist: ${S.q.right}/${S.q.asked}` });
     steps.push({ step: 'hud', passed: hudOk && $('#week').textContent.startsWith('2'), detail: `week ${$('#week').textContent}, cash ${$('#cash').textContent}, nettowaarde ${$('#worth').textContent}, 7 planeten op de kaart` });
     const out = { version: 1, steps };

@@ -115,6 +115,19 @@ table { width: 100%; border-collapse: collapse; font-size: .95rem; }
 th { text-align: left; font-weight: 600; color: var(--muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; padding: .3rem .3rem; border-bottom: 1px solid var(--line); }
 td { padding: .45rem .3rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 td.n, th.n { text-align: right; }
+/* Aanbod: markt van een andere planeet. Rood = duurder daar, geel = goedkoper daar (zoals de prijskaartjes). */
+.chips { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0 .6rem; }
+.chip { background: var(--panel-2); border: 2px solid var(--line); border-radius: 999px; padding: .3rem .8rem; min-height: 2.5rem; font-family: var(--head); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.chip[aria-pressed='true'] { border-color: var(--cheap); background: var(--cheap); color: #141210; }
+.supply td { vertical-align: middle; padding: .35rem .3rem; }
+.sbar { display: inline-block; width: 4.5rem; height: 8px; background: #3a332d; border-radius: 4px; overflow: hidden; vertical-align: middle; margin-right: .35rem; }
+.sbar i { display: block; height: 100%; background: var(--muted); }
+.supply small, .fc b { font-size: .78rem; }
+.more, .up { color: #ff7a66; }
+.less, .down { color: var(--cheap); }
+.plain { padding-left: 1.1rem; margin: .3rem 0 .6rem; }
+.plain li { margin: .25rem 0; }
+@media (max-width: 520px) { .sbar { width: 2.8rem; } .supply th:nth-child(4), .supply td:nth-child(4) { display: none; } }
 .checks { list-style: none; padding: 0; margin: 0 0 .8rem; }
 .checks li { display: flex; gap: .7rem; align-items: center; justify-content: space-between; padding: .4rem 0; border-bottom: 1px solid var(--line); }
 .checks .st { font-weight: 700; }
